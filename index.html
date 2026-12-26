@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MikuNarriyel — графический дизайн и визуал для брендов</title>
 <meta name="description" content="Портфолио MikuNarriyel. Карточки для Wildberries и Ozon, баннеры, сторис, презентации и печатный дизайн. Семь кейсов и расчёт стоимости проекта.">
 <meta name="theme-color" content="#F3EFEA">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='8' fill='%23C65D3B'/%3E%3Cpath d='M8 32V10h5l8 13 8-13h5v22h-5V19l-8 12-8-12v13z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -21 72 72'%3E%3Crect x='-6' y='-21' width='72' height='72' rx='12' fill='%231C1E21'/%3E%3Cpath fill='%23F3EFEA' d='M0 30V0H7L16 14L25 0H32V30H25.4V10.7L16 25H15.8L6.6 10.7V30ZM35 30V0H41L53.5 18.3V0H60V30H54L41.5 11.7V30Z'/%3E%3C/svg%3E">
 <!-- НАСТРОЙКИ. Укажите имя в Telegram без @. Цены в рублях за один слайд.
      Исходники оплачиваются один раз. Срочность считается от стоимости дизайна. -->
 <script>
@@ -15,6 +15,25 @@ const SETTINGS = {
   rates: { product: 1200, promo: 1000, print: 1500 },
   sources: 1000, rushPercent: 50
 };
+
+// Применяем сохранённую тему до отрисовки первого экрана.
+const THEME_KEY = 'MikuNarriyel.theme';
+function applyTheme(value) {
+  const dark = value === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#141517' : '#F3EFEA';
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  }
+}
+try {
+  applyTheme(localStorage.getItem(THEME_KEY));
+} catch {
+  // В приватном режиме или при открытии файла хранилище может быть недоступно.
+  applyTheme('light');
+}
 </script>
 <style>
 /* Базовая сетка и палитра */
@@ -23,6 +42,30 @@ const SETTINGS = {
   --line:rgba(38,32,28,.16); --depth:0 12px 40px #2c201215;
   --radius:16px; --gap:clamp(16px,1.65vw,27px); --header:86px;
   --width:min(89%,1360px);
+  --ease:cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme:light;
+  --lead:#505052; --link:#99432a; --link-hover:#a7492d; --index:#716b65;
+  --solid:var(--ink); --solid-text:#fff; --solid-line:transparent; --solid-hover:#363a3d;
+  --primary-text:#fff; --primary-hover:#ab492b; --control-hover:var(--card);
+  --outline:#b9b3ab; --outline-hover:var(--ink); --filter-line:#cfcac3;
+  --active-line:var(--solid); --active-bg:var(--solid); --active-ink:var(--solid-text);
+  --field:var(--card); --field-line:#d5d1cc; --track:#e8e4de; --error:#a03920;
+  --focus:#99432a; --selection:#e8bcaa; --stage:#ebe7e1; --veil:#171411a6;
+  --summary-bg:var(--ink); --summary-ink:#fff;
+}
+/* Палитра сайта. Цвета работ и образцы внутри кейсов от темы не зависят. */
+[data-theme="dark"] {
+  color-scheme:dark;
+  --paper:#141517; --card:#1D1F23; --ink:#F2EFEA; --muted:#9E9B95;
+  --accent:#D86C4A; --line:rgba(242,239,234,0.12);
+  --lead:#BFBBB5; --link:#E98C70; --link-hover:#F3A88F; --index:var(--muted);
+  --solid:#2A2D32; --solid-text:var(--ink); --solid-line:#47484B; --solid-hover:#35383E;
+  --primary-text:var(--paper); --primary-hover:#E58061; --control-hover:#292B2F;
+  --outline:#59595B; --outline-hover:#92918E; --filter-line:#414246;
+  --active-line:var(--accent); --active-bg:#39251F; --active-ink:#F5B39F;
+  --field:#17181B; --field-line:#58595D; --track:#55565B; --error:#FF997E;
+  --focus:#ED977B; --selection:#E6A28B; --stage:#18191C; --veil:#060608BD;
+  --summary-bg:var(--card); --summary-ink:var(--ink); --depth:0 12px 40px #0004;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:var(--header);-webkit-text-size-adjust:100%}
@@ -30,18 +73,18 @@ body,h1,h2,h3,p,ol,dl,dd,figure,pre{margin:0}
 body{background:var(--paper);color:var(--ink);font:400 1rem/1.48 Inter,Arial,sans-serif;letter-spacing:-.02em;-webkit-font-smoothing:antialiased}
 html:has(dialog[open]){overflow:hidden}
 body:has(dialog[open]){padding-right:var(--scrollbar,0px)}
-::selection{background:#e8bcaa;color:#181616}
+::selection{background:var(--selection);color:#141517}
 a{color:inherit;text-decoration:none}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button,summary,select{cursor:pointer}
 button{border:0;background:none;text-align:inherit;padding:0}
-a,button,summary,select,input,textarea{transition:background .22s,color .22s,border-color .22s,transform .28s,box-shadow .25s}
-:focus-visible{outline:3px solid #99432a;outline-offset:4px}
+a,button,summary,select,input,textarea{transition:background-color .22s,color .22s,border-color .22s,transform .28s var(--ease),box-shadow .25s}
+:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 [hidden]{display:none!important}
 img{display:block;max-width:100%;height:auto}
 svg{display:block;width:1.26em;height:1.26em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .icons,.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip:focus{position:fixed;z-index:50;top:10px;left:10px;background:white;padding:12px}
+.skip:focus{position:fixed;z-index:50;top:10px;left:10px;background:var(--card);padding:12px}
 .wrap{width:var(--width);margin-inline:auto}
 h1,h2,h3,.brand,#total{font-variation-settings:'opsz' 32}
 h1,h2,h3{font-weight:570;line-height:1.06;letter-spacing:-.047em}
@@ -51,24 +94,41 @@ em{font-style:normal;color:var(--accent)}
 .btn,.circle,.filters button{display:inline-flex;align-items:center;justify-content:center;line-height:1.25;font-weight:540;border-radius:100px}
 .btn{min-height:54px;padding:13px 25px;gap:10px;font-size:1rem;text-align:center;letter-spacing:-.025em;border:1px solid transparent}
 .btn svg{width:20px;height:20px}
-.black,.filters [aria-pressed=true]{background:var(--ink);color:white}
-.primary{background:var(--accent);color:white;font-weight:600}
-.outline{border-color:#b9b3ab}
-.btn:active,.circle:active{transform:scale(.97)}
+.black{background:var(--solid);color:var(--solid-text);border-color:var(--solid-line)}
+.primary{background:var(--accent);color:var(--primary-text);font-weight:600}
+.outline{border-color:var(--outline)}
 .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .handle{margin-left:-6px}
-.circle{width:42px;height:42px;flex:none;background:white;color:var(--ink);border:1px solid var(--line)}
+.circle{width:42px;height:42px;flex:none;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 /* Навигация */
 header{position:sticky;top:0;background:var(--paper);z-index:10}
 .bar,.brand,nav,.availability{display:flex;align-items:center}
 .bar{height:var(--header);border-bottom:1px solid var(--line);gap:clamp(15px,2vw,34px);justify-content:space-between}
-.brand{font-size:clamp(1.38rem,1.78vw,1.78rem);font-weight:680;letter-spacing:-.045em;line-height:1;gap:8px}
-.brand svg{color:var(--accent);width:1.36em;height:1.36em;transform:rotate(12deg);transition:transform .55s}
+.brand{width:fit-content;min-height:44px;flex:none;color:var(--ink)}
+.brand svg{width:clamp(46px,4vw,58px);height:auto;fill:currentColor;stroke:none}
 nav{gap:clamp(20px,2.1vw,36px);font-size:clamp(.895rem,1.05vw,1rem);font-weight:500;white-space:nowrap;margin-inline:auto}
 nav a{padding:10px 0}
 .availability{font-size:.875rem;line-height:1.34;gap:10px;letter-spacing:-.012em}
 .availability:before{content:"";width:8px;height:8px;background:var(--accent);border-radius:50%;align-self:flex-start;margin-top:5px}
 .compact{font-size:.94rem;min-height:44px;padding:10px 20px;gap:8px}
+.header-actions{display:flex;align-items:center;gap:10px;flex:none}
+#theme-toggle{
+  display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;
+  border:1px solid var(--filter-line);color:var(--ink);background:transparent;
+  -webkit-tap-highlight-color:transparent;
+}
+#theme-toggle svg{grid-area:1/1;width:21px;height:21px;transition:transform .28s ease,opacity .18s ease}
+#theme-toggle .sun{opacity:0;transform:rotate(-45deg) scale(.6)}
+[data-theme="dark"] #theme-toggle .moon{opacity:0;transform:rotate(40deg) scale(.6)}
+[data-theme="dark"] #theme-toggle .sun{opacity:1;transform:none;color:var(--accent)}
+@media(hover:hover){
+  #theme-toggle:hover{background:var(--control-hover);border-color:var(--outline-hover)}
+}
+@media(prefers-reduced-motion:no-preference){
+  body,header,nav,.panel,.services article,.section,footer,.lead,.process li,details{
+    transition:background-color .2s ease,border-color .2s ease,color .2s ease;
+  }
+}
 .menu{display:none}
 /* Первый экран */
 .hero{display:grid;grid-template-columns:57.4% 42.6%;align-items:center;padding:clamp(44px,3.75vw,64px) 0 clamp(54px,4.2vw,74px)}
@@ -77,24 +137,39 @@ nav a{padding:10px 0}
 .eyebrow:before{content:"";height:2px;width:36px;background:var(--accent)}
 .eyebrow span{color:var(--accent);font-weight:430}
 h1{font-size:min(4.4vw,4.21rem);line-height:1.055;letter-spacing:-.049em}
-.lead{max-width:30.5em;margin:clamp(21px,1.8vw,32px) 0 clamp(26px,2.25vw,38px);font-size:clamp(1.035rem,1.335vw,1.29rem);letter-spacing:-.02em;line-height:1.49;color:#505052}
-.hero-art{filter:drop-shadow(3px 6px 4px #39230c26) drop-shadow(9px 20px 17px #40261424);transform:rotate(-1.5deg);animation:settle .75s ease-out}
+.lead{max-width:30.5em;margin:clamp(21px,1.8vw,32px) 0 clamp(26px,2.25vw,38px);font-size:clamp(1.035rem,1.335vw,1.29rem);letter-spacing:-.02em;line-height:1.49;color:var(--lead)}
+.hero-art{filter:drop-shadow(3px 6px 4px #39230c26) drop-shadow(9px 20px 17px #40261424);transform:rotate(-1.5deg)}
 .hero-art img{width:100%}
-@keyframes settle{from{transform:rotate(-3deg) translateY(9px);opacity:.65}}
+/* Независимое смещение сохраняет исходный угол коллажа. */
+@keyframes enter{from{opacity:0;translate:0 var(--rise,12px)}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+  .intro > *, .hero-art{animation:enter .63s var(--ease) backwards}
+  .intro .eyebrow{--rise:6px;animation-duration:.48s}
+  .intro h1{animation-delay:55ms}
+  .intro .lead{animation-delay:125ms}
+  .intro .actions{animation-delay:195ms}
+  .hero-art{--rise:16px;animation-delay:260ms;animation-duration:.76s}
+  .intro .actions:focus-within{animation:none}
+  .await-reveal:not(:focus-within){opacity:0}
+}
 /* Кейсы. Превью собираются из отдельных изображений той же серии. */
 .section,footer{border-top:1px solid var(--line)}
 .section{padding:clamp(52px,5.2vw,88px) 0}
 #cases{padding-top:clamp(36px,3.1vw,56px)}
 .section-bar,.split-heading{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:clamp(25px,2.15vw,36px)}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
-.filters button{border:1px solid #cfcac3;font-size:.92rem;font-weight:475;padding:10px 18px;min-height:42px}
-.filters [aria-pressed=true]{border-color:var(--ink)}
-.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
-.card{display:flex;flex-direction:column;border-radius:var(--radius);background:var(--card);overflow:hidden;cursor:pointer;min-width:0}
-.card.appear{animation:appear .32s ease-out both}
-@keyframes appear{from{opacity:0;transform:translateY(7px)}}
+.filters button{border:1px solid var(--filter-line);font-size:.92rem;font-weight:475;padding:10px 18px;min-height:42px}
+.filters [aria-pressed=true]{border-color:var(--active-line);background:var(--active-bg);color:var(--active-ink)}
+/* Высота сетки может меняться, но размеры макетов внутри остаются постоянными. */
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:var(--gap);overflow-anchor:none}
+.gallery.resizing{overflow:clip;overflow-clip-margin:7px}
+.gallery.leaving{pointer-events:none}
+.card{position:relative;display:flex;flex-direction:column;border-radius:var(--radius);background:var(--card);overflow:hidden;cursor:pointer;min-width:0}
+.card::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;border:1px solid var(--accent);opacity:0;transition:opacity .25s ease}
+.card:focus-visible::after{opacity:1}
 .preview{display:flex;overflow:hidden;position:relative;width:100%;align-items:center;justify-content:center;aspect-ratio:1.49;isolation:isolate;container-type:inline-size}
-.preview img{flex:none;box-shadow:0 1.8cqw 4cqw #281c1240,0 .25cqw .65cqw #21130918;transition:scale .45s}
+.preview-art{display:flex;width:100%;height:100%;justify-content:center;align-items:center;gap:inherit;transition:transform .52s var(--ease)}
+.preview img{flex:none;box-shadow:0 1.8cqw 4cqw #281c1240,0 .25cqw .65cqw #21130918}
 .captain{background:#d7cdc0;gap:5%}
 .captain img{width:auto;height:88%;transform:translateY(9%) rotate(-7deg)}
 .captain img+img{transform:translate(-5%,6%) rotate(7deg);height:89%}
@@ -126,7 +201,7 @@ h1{font-size:min(4.4vw,4.21rem);line-height:1.055;letter-spacing:-.049em}
 .split-heading p,.contact-copy p{font-size:clamp(1.04rem,1.26vw,1.2rem);line-height:1.55;color:var(--muted)}
 .split-heading p{width:55%}
 .services,.process{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
-.services article{padding:clamp(20px,2vw,32px);border-radius:var(--radius);background:white}
+.services article{padding:clamp(20px,2vw,32px);border-radius:var(--radius);background:var(--card)}
 .services svg{width:45px;height:45px;color:var(--accent);float:left;stroke-width:1.55}
 .services small{float:right;font-size:.875rem;color:var(--muted)}
 .services h3{clear:both;padding-top:32px;margin-bottom:13px}
@@ -139,24 +214,24 @@ h1{font-size:min(4.4vw,4.21rem);line-height:1.055;letter-spacing:-.049em}
 /* Калькулятор и формы */
 .calc-layout,.two{display:grid;grid-template-columns:1.22fr 1fr;gap:var(--gap);align-items:stretch}
 .calc-layout{margin-top:34px}
-.panel{padding:clamp(24px,3.1vw,52px);background:white;border-radius:var(--radius);min-width:0}
+.panel{padding:clamp(24px,3.1vw,52px);background:var(--card);border-radius:var(--radius);min-width:0}
 label{font-weight:550;display:block;margin-bottom:11px}
-input:not([type=checkbox],[type=range]),textarea,select{display:block;width:100%;min-height:52px;padding:13px 15px;border:1px solid #d5d1cc;border-radius:10px;background-color:white;outline-offset:1px}
-select{appearance:none;padding-right:42px;background:no-repeat center right 17px/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231c1e21' stroke-width='2'%3E%3Cpath d='M3 7l7 7 7-7'/%3E%3C/svg%3E")}
+input:not([type=checkbox],[type=range]),textarea,select{display:block;width:100%;min-height:52px;padding:13px 15px;border:1px solid var(--field-line);border-radius:10px;background-color:var(--field);outline-offset:1px}
+select{appearance:none;padding-right:42px;background:var(--field) no-repeat center right 17px/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231c1e21' stroke-width='2'%3E%3Cpath d='M3 7l7 7 7-7'/%3E%3C/svg%3E")}
 .range-title,.limits,.quote-line,footer,.summary dl div{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .range-title{margin:30px 0 8px}
 .range-title label{margin:0}
 #quantity-out{font-size:1.45rem;color:var(--accent);font-weight:600}
-#quantity{display:block;margin:0;width:100%;height:28px;appearance:none;cursor:pointer;background:linear-gradient(to right,var(--accent) 0 var(--progress),#e8e4de var(--progress) 100%) center/100% 4px no-repeat;accent-color:var(--accent)}
-#quantity::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:var(--accent);border:3px solid white;box-shadow:0 0 0 1.5px var(--accent)}
-#quantity::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid white;box-shadow:0 0 0 1.5px var(--accent)}
+#quantity{display:block;margin:0;width:100%;height:28px;appearance:none;cursor:pointer;background:linear-gradient(to right,var(--accent) 0 var(--progress),var(--track) var(--progress) 100%) center/100% 4px no-repeat;accent-color:var(--accent)}
+#quantity::-webkit-slider-thumb{appearance:none;width:21px;height:21px;border-radius:50%;background:var(--accent);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--accent)}
+#quantity::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--accent)}
 .limits{font-size:.875rem;color:var(--muted);margin:2px 0 26px}
 .check{margin:0;display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:12px;font-weight:450;cursor:pointer;border-top:1px solid var(--line);padding:19px 0}
 .check:last-child{padding-bottom:0}
 .check input{width:21px;height:21px;margin:0;accent-color:var(--accent);cursor:pointer}
 .check small{white-space:nowrap;font-size:.94rem;color:var(--muted)}
-.summary{background:var(--ink);color:white;display:flex;flex-direction:column}
-#total{font-size:clamp(2.8rem,4.8vw,4.5rem);line-height:1.18;font-weight:540;letter-spacing:-.05em;margin:7px 0 20px}
+.summary{background:var(--summary-bg);color:var(--summary-ink);display:flex;flex-direction:column}
+#total{font-size:clamp(2.8rem,4.8vw,4.5rem);line-height:1.18;font-weight:540;letter-spacing:-.05em;margin:7px 0 20px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .summary dl{border-top:1px solid #ffffff3d;padding-top:14px}
 .summary dl div{margin:6px 0}
 .summary dt{color:#e1dfdb}
@@ -169,48 +244,61 @@ details:first-child summary{padding-top:6px}
 summary::-webkit-details-marker{display:none}
 .questions summary:after{content:'';flex:none}
 details[open] summary:after{transform:rotate(45deg);color:var(--accent)}
-.questions p{padding:0 26px 23px 0;animation:appear .25s ease}
+.questions p{padding:0 26px 23px 0;--rise:5px;animation:enter .28s var(--ease)}
+@supports (interpolate-size:allow-keywords){
+  .questions{interpolate-size:allow-keywords}
+  .questions details::details-content{block-size:0;overflow:clip;transition:block-size .3s var(--ease),content-visibility .3s allow-discrete}
+  .questions details[open]::details-content{block-size:auto}
+}
 .contact-copy p{max-width:24em;margin:22px 0 26px}
 .contact-copy a span{margin-left:-9px}
 .quote-line{padding:0 0 19px;border-bottom:1px solid var(--line);font-size:.93rem}
-.quote-line a{color:#984327;text-decoration:underline;text-underline-offset:4px}
+.quote-line a{color:var(--link);text-decoration:underline;text-underline-offset:4px}
 #brief label{margin-top:20px}
 textarea{resize:vertical;min-height:118px}
-input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#a03920!important}
-.error{display:block;font-size:.9rem;color:#a03920;margin-top:5px}
+input[aria-invalid=true],textarea[aria-invalid=true]{border-color:var(--error)!important}
+.error{display:block;font-size:.9rem;color:var(--error);margin-top:5px}
 .error:empty{display:none}
 #brief button{margin-top:24px;width:100%}
 .note{font-size:.875rem;text-align:center;margin-top:12px}
 footer{padding:27px 0;font-size:.93rem}
 footer a{font-weight:550}
 /* Карточка проекта и полноэкранный просмотр */
-dialog{color:var(--ink);width:min(1140px,94vw);padding:0;border:0;border-radius:20px;max-height:92dvh;background:#fff;overscroll-behavior:contain}
-dialog::backdrop{background:#171411a6;backdrop-filter:blur(4px)}
-dialog[open]{animation:appear .22s ease-out}
+dialog{color:var(--ink);width:min(1140px,94vw);padding:0;border:0;border-radius:20px;max-height:92dvh;background:var(--card);overscroll-behavior:contain}
+dialog::backdrop{background:var(--veil);backdrop-filter:blur(4px)}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]::backdrop{animation:veil-in .24s ease-out}
+  dialog.closing::backdrop{animation:veil-out .16s ease-in forwards}
+  @keyframes veil-in{from{opacity:0}}
+  @keyframes veil-out{to{opacity:0}}
+}
+dialog.closing{pointer-events:none}
 .close{position:absolute;top:15px;right:15px;z-index:3}
 .case-layout{display:grid;grid-template-columns:55% 45%}
-.viewer{background:#ebe7e1;position:sticky;top:0;align-self:start;display:flex;flex-direction:column;justify-content:center;height:min(800px,92dvh);padding:clamp(16px,2.4vw,40px);gap:20px}
+.viewer{background:var(--stage);position:sticky;top:0;align-self:start;display:flex;flex-direction:column;justify-content:center;height:min(800px,92dvh);padding:clamp(16px,2.4vw,40px);gap:20px}
 .image-box{position:relative;flex:1;display:grid;place-items:center;min-height:0;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);cursor:zoom-in}
 .image-box img{max-height:100%;width:auto;object-fit:contain;box-shadow:0 8px 25px #21170d24}
-.image-box svg{position:absolute;bottom:10px;right:10px;background:white;padding:10px;border-radius:50%;width:40px;height:40px;box-shadow:var(--depth)}
+.image-box svg{position:absolute;bottom:10px;right:10px;background:var(--card);padding:10px;border-radius:50%;width:40px;height:40px;box-shadow:var(--depth)}
 .tools,.zoom-bar{display:flex;align-items:center;gap:15px;justify-content:center}
 .prev svg{transform:rotate(180deg)}
 .caption{flex:1;text-align:center;font-size:.91rem;line-height:1.3;font-weight:500}
 .description{padding:45px clamp(23px,3.4vw,54px);align-self:center;min-width:0}
-.description #format{font-size:.9rem;color:#99432a;font-weight:570;margin:0 30px 12px 0}
+.description #format{font-size:.9rem;color:var(--link);font-weight:570;margin:0 30px 12px 0}
 .description h2,.draft-box h2{font-size:clamp(1.85rem,2.75vw,2.65rem);letter-spacing:-.04em}
 .description h3{font-size:1.09rem;margin:21px 0 6px;font-weight:640;letter-spacing:-.018em}
 #series{display:grid}
 #series button{display:flex;align-items:baseline;gap:9px;font-size:.96rem;line-height:1.38;padding:5px 0;color:var(--muted)}
-#series button span{font-variant-numeric:tabular-nums;color:#716b65;font-size:.82rem}
-#series button[aria-current=true],#series button[aria-current=true] span{color:#a24527;font-weight:610}
+#series button span{font-variant-numeric:tabular-nums;color:var(--index);font-size:.82rem}
+#series button[aria-current=true],#series button[aria-current=true] span{color:var(--link);font-weight:610}
 #colors{display:flex;flex-wrap:wrap;gap:10px 14px;padding-top:6px}
 #colors span{display:inline-flex;align-items:center;gap:6px;font-size:.81rem;font-variant-numeric:tabular-nums}
-#colors i{background:var(--swatch);width:22px;height:22px;display:inline-block;border-radius:50%;border:1px solid #0001}
+#colors i{background:var(--swatch);width:22px;height:22px;display:inline-block;border-radius:50%;border:1px solid var(--line)}
 #similar{margin-top:28px}
 #zoom{width:100vw;max-width:none;max-height:none;height:100dvh;background:#171819;color:white;border-radius:0}
 .zoom-wrap{display:flex;flex-direction:column;height:100%}
-.zoom-scroll{display:flex;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.zoom-scroll{position:relative;display:flex;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.slide-ghost{position:absolute;inset:0;max-width:100%;max-height:100%;width:auto;height:auto;margin:auto;pointer-events:none;object-fit:contain}
+.image-box svg{z-index:1}
 #big{margin:auto;max-height:100%;object-fit:contain;cursor:zoom-in;flex:none}
 #big.actual{max-width:none;max-height:none;cursor:zoom-out}
 .zoom-bar{width:min(94%,760px);margin:0 auto;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
@@ -222,15 +310,53 @@ dialog[open]{animation:appear .22s ease-out}
 .draft-box .actions{margin-top:20px}
 #copy-status{display:block;margin-top:12px}
 @media (hover:hover) {
-  .btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px #1e100c12}
-  .primary:hover{background:#ab492b}
-  .black:hover{background:#363a3d}
-  .outline:hover,.circle:hover,.filters button[aria-pressed=false]:hover{border-color:var(--ink);background:#fff}
-  .brand:hover svg{transform:rotate(102deg)}
-  nav a:hover,summary:hover,footer a:hover,#series button:hover{color:#a7492d}
-  .card:hover{transform:translateY(-4px);box-shadow:var(--depth)}
-  .card:hover .preview img{scale:1.035}
-  .card:hover .plus{transform:rotate(90deg);color:var(--accent)}
+  .btn:hover{box-shadow:0 4px 12px #1e100c0f}
+  .primary:hover{background:var(--primary-hover)}
+  .black:hover{background:var(--solid-hover)}
+  .outline:hover,.circle:hover,.filters button[aria-pressed=false]:hover{border-color:var(--outline-hover);background:var(--control-hover)}
+  .brand:hover{color:var(--accent)}
+  nav a:hover,summary:hover,footer a:hover,#series button:hover{color:var(--link-hover)}
+  .card:hover::after{opacity:.76}
+  .card:hover .plus{color:var(--accent)}
+}
+.card .plus{transition:color .24s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .card:hover .preview-art{transform:scale(1.03)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .card:active,.btn:active,.circle:active,.filters button:active,#theme-toggle:active{
+    transform:scale(0.98);transition-duration:.11s
+  }
+}
+/* В тёмной теме у полей, окон и полноэкранного просмотра общая палитра. */
+[data-theme="dark"] :where(.card,.services article,.panel,dialog:not(#zoom)){
+  outline:1px solid var(--line);outline-offset:-1px;
+}
+[data-theme="dark"] .card:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+[data-theme="dark"] .hero-art{filter:drop-shadow(2px 5px 4px #0003) drop-shadow(6px 15px 19px #0005)}
+[data-theme="dark"] .captain{background:#39332F}
+[data-theme="dark"] .kora{background:#44372F}
+[data-theme="dark"] .fokus{background:#30352F}
+[data-theme="dark"] .nordic{background:#353531}
+[data-theme="dark"] .razer{background:#33363B}
+[data-theme="dark"] .summary dl{border-color:var(--line)}
+[data-theme="dark"] .summary dt{color:var(--ink)}
+[data-theme="dark"] .summary p{color:var(--muted)}
+[data-theme="dark"] select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23F2EFEA' stroke-width='2'%3E%3Cpath d='M3 7l7 7 7-7'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] option{background:var(--card);color:var(--ink)}
+[data-theme="dark"] :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+[data-theme="dark"] :is(input,textarea,select):is(:autofill,:-webkit-autofill){
+  -webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 1000px var(--field);caret-color:var(--ink);
+}
+[data-theme="dark"] .check input{color-scheme:dark}
+[data-theme="dark"] :is(.circle,.image-box svg){background-color:var(--solid);border:1px solid var(--solid-line)}
+[data-theme="dark"] .image-box img{box-shadow:0 10px 26px #0005}
+[data-theme="dark"] #zoom{background:var(--paper);color:var(--ink)}
+[data-theme="dark"] #draft-text{box-shadow:inset 0 0 0 1px var(--line)}
+@media(hover:hover){
+  [data-theme="dark"] .circle:hover{background:var(--solid-hover);border-color:var(--outline-hover)}
 }
 /* Планшеты и телефоны */
 @media(max-width:1260px){
@@ -238,6 +364,7 @@ dialog[open]{animation:appear .22s ease-out}
   .bar{gap:17px}
   nav{gap:18px}
   .btn{font-size:.955rem;padding:13px 20px;min-height:51px}
+  #theme-toggle{width:43px;height:43px}
   .compact{min-height:43px;padding:10px 17px}
   .filters button{padding:9px 14px;font-size:.89rem}
   .actions{gap:10px}
@@ -249,7 +376,6 @@ dialog[open]{animation:appear .22s ease-out}
   .bar{gap:12px}
   .availability{font-size:.8rem}
   .compact{padding:9px 14px}
-  .brand{font-size:1.28rem}
   .section-bar{align-items:flex-start;flex-direction:column;gap:21px}
   .handle{display:none}
   .services,.process{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -259,15 +385,17 @@ dialog[open]{animation:appear .22s ease-out}
   .lead{max-width:94%}
   .cases .plus{width:14px}
 }
-@media(max-width:980px){
+@media(max-width:1050px){
   :root{--header:72px}
   .menu{width:42px;height:42px;display:grid;align-content:center;justify-content:center;gap:6px;margin-right:-7px}
   .menu span{background:var(--ink);height:2px;width:24px;transition:transform .25s}
   .menu[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}
   .menu[aria-expanded=true] span:last-child{transform:translateY(-4px) rotate(-45deg)}
   nav{display:none;position:absolute;left:0;top:100%;width:100%;padding:12px 4.5% 22px;background:var(--paper);box-shadow:0 12px 18px #1311100c}
-  nav.open{display:grid;gap:1px;font-size:1.1rem}
+  nav.open{display:grid;gap:1px;font-size:1.1rem;--rise:-5px;animation:enter .24s var(--ease)}
   .availability{margin:0 14px 0 auto;font-size:.84rem}
+}
+@media(max-width:980px){
   .hero{grid-template-columns:56% 44%}
   .lead{font-size:1rem}
   .hero .btn{font-size:.9rem;min-height:48px;padding:13px 16px}
@@ -308,15 +436,19 @@ dialog[open]{animation:appear .22s ease-out}
   .plus{width:15px;height:15px}
   .card-copy small{font-size:.815rem}
   .availability{font-size:.775rem}
-  .brand{font-size:1.3rem}
   .services article{padding:21px}
   .filters{gap:7px}
   .filters button{padding:9px 13px;font-size:.87rem;min-height:40px}
 }
-@media(max-width:615px){
+@media(max-width:705px){
+  .header-actions{gap:8px}
+  #theme-toggle{width:40px;height:40px}
+  #theme-toggle svg{width:20px;height:20px}
   .compact span{display:none}
   .compact{width:40px;min-height:40px;height:40px;padding:0}
   .compact svg{width:21px;height:21px}
+}
+@media(max-width:615px){
   .bar{gap:10px}
   .availability{margin-right:5px;font-size:.76rem}
   .services,.gallery{grid-template-columns:1fr}
@@ -346,14 +478,16 @@ dialog[open]{animation:appear .22s ease-out}
   .quote-line{font-size:.875rem}
   footer{font-size:.78rem}
 }
-@media(max-width:500px){
+@media(max-width:595px){
   :root{--header:92px}
   .bar{height:var(--header);display:grid;grid-template-columns:1fr auto auto;grid-template-rows:42px 25px;align-content:center;gap:2px 10px}
   .availability{grid-area:2/1/3/-1;font-size:.765rem;display:block;margin:0;font-weight:450;letter-spacing:-.014em}
   .availability br{display:none}
   .availability:before{display:inline-block;width:7px;height:7px;margin:0 8px 1px 0}
   .menu{grid-area:1/3}
-  .compact{grid-area:1/2;width:37px;min-height:37px;height:37px}
+  .header-actions{grid-area:1/2}
+}
+@media(max-width:500px){
   .intro h1{letter-spacing:-.046em}
   .hero{gap:27px;padding-top:30px;padding-bottom:35px}
   .eyebrow{font-size:.75rem;gap:9px;margin-bottom:16px}
@@ -380,7 +514,8 @@ dialog[open]{animation:appear .22s ease-out}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{transition:none!important;animation:none!important}
+  *,*::before,*::after,dialog::backdrop{transition:none!important;animation:none!important}
+  .questions details::details-content{transition:none!important}
 }
 /* Сохраняем поля печатных макетов в миниатюрах */
 .fokus img{width:43.5%;transform:translateY(7%) rotate(-7deg)}
@@ -403,7 +538,7 @@ dialog[open]{animation:appear .22s ease-out}
   .hero .btn{white-space:nowrap}
   .check{grid-template-columns:21px minmax(0,1fr);row-gap:5px}
   .check input{align-self:start;margin-top:1px}
-  .check small{grid-column:2;color:#8e422c}
+  .check small{grid-column:2;color:var(--link)}
   .filters{max-width:390px}
 }
 @media(min-width:375px) and (max-width:500px){
@@ -414,7 +549,8 @@ dialog[open]{animation:appear .22s ease-out}
   .availability{font-size:.77rem;line-height:1.2}
   .availability br{display:block}
   .availability:before{float:left;margin:4px 8px 14px 0}
-  .bar{grid-template-rows:42px 32px}
+  .bar{grid-template-rows:42px 32px;column-gap:6px}
+  .header-actions{gap:6px}
   .filters button{font-size:.8rem}
 }
 @media(min-width:761px) and (max-width:920px){
@@ -432,19 +568,44 @@ dialog[open]{animation:appear .22s ease-out}
  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
- <symbol id="mark" viewBox="0 0 42 42"><g stroke="currentColor" stroke-width="5.6" stroke-linecap="butt"><path id="ray" d="M21 1v40M1 21h40M6.86 6.86l28.28 28.28M6.86 35.14 35.14 6.86"/></g></symbol>
 </svg>
 <header>
  <div class="wrap bar">
-  <a class="brand" href="#top">MN</a>
+  <a class="brand" href="#top" title="В начало">
+   <span class="sr">MN</span>
+   <svg viewBox="0 0 60 30" aria-hidden="true">
+    <path d="M0 30V0H7L16 14L25 0H32V30H25.4V10.7L16 25H15.8L6.6 10.7V30ZM35 30V0H41L53.5 18.3V0H60V30H54L41.5 11.7V30Z"/>
+   </svg>
+  </a>
   <nav id="nav" aria-label="Основная навигация">
    <a href="#cases">Кейсы</a><a href="#services">Услуги и подход</a><a href="#calc">Калькулятор</a><a href="#contacts">Контакты</a>
   </nav>
   <div class="availability">Открыт к разовым заказам <br>и проектной работе</div>
-  <a class="btn black compact" data-tg target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg aria-hidden="true"><use href="#tg"/></svg><span>Telegram</span></a>
+  <div class="header-actions">
+   <button id="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Включить тёмную тему">
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.2a9 9 0 0 1-10.8-10.8 9 9 0 1 0 10.8 10.8Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 1.8v2.3m0 15.8v2.3M1.8 12h2.3m15.8 0h2.3M4.8 4.8l1.6 1.6m11.2 11.2 1.6 1.6M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/></svg>
+   </button>
+   <a class="btn black compact" data-tg target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg aria-hidden="true"><use href="#tg"/></svg><span>Telegram</span></a>
+  </div>
   <button type="button" class="menu" aria-expanded="false" aria-label="Меню" aria-controls="nav"><span></span><span></span></button>
  </div>
 </header>
+<script>
+applyTheme(document.documentElement.dataset.theme);
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try {
+    localStorage.setItem(THEME_KEY, next);
+  } catch {
+    // Даже без сохранения переключатель работает на текущей странице.
+  }
+});
+window.addEventListener('storage', event => {
+  if (event.key === THEME_KEY || event.key === null) applyTheme(event.newValue);
+});
+</script>
 <main id="main">
  <section class="wrap hero" aria-labelledby="headline">
   <div class="intro">
@@ -512,7 +673,8 @@ dialog[open]{animation:appear .22s ease-out}
    </form>
    <aside class="summary panel">
     <span>Ориентировочная стоимость</span>
-    <output id="total" aria-live="polite"></output>
+    <span id="total" aria-hidden="true"></span>
+    <output id="total-announcement" for="task quantity source rush" class="sr" aria-live="polite" aria-atomic="true"></output>
     <dl><div><dt id="unit"></dt><dd id="base"></dd></div><div><dt>Исходники</dt><dd id="source-cost"></dd></div><div><dt>Срочность</dt><dd id="rush-cost"></dd></div></dl>
     <p>Срочность считаю от стоимости дизайна. Срок и итоговую цену подтвержу после знакомства с задачей.</p>
     <a class="btn primary" id="send-estimate" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#tg"/></svg>Отправить расчёт в Telegram</a>
@@ -662,15 +824,73 @@ document.addEventListener('DOMContentLoaded', () => {
     if(!menu.contains(e.target)) openMenu(false);
   });
   document.addEventListener('focusin',e=>{ if(!e.target.closest('header')) openMenu(false) });
-  matchMedia('(max-width:980px)').addEventListener('change',()=>openMenu(false));
+  matchMedia('(max-width:1050px)').addEventListener('change',()=>openMenu(false));
+
+  // Учитываем и смену настройки движения, пока страница уже открыта.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const canMove = () => !reduced.matches && typeof Element.prototype.animate === 'function';
+  const ease = getComputedStyle(document.documentElement).getPropertyValue('--ease').trim();
+  const playing = new Set();
+  function motion(el, frames, options) {
+    if(!canMove()) return null;
+    const animation = el.animate(frames,{easing:ease,...options});
+    playing.add(animation);
+    const release = () => playing.delete(animation);
+    animation.finished.then(release,release);
+    return animation;
+  }
+
+  // Каждый блок появляется один раз. Задержка действует только внутри своей группы.
+  const entrances = new WeakMap();
+  let observer;
+  function uncover(el) {
+    observer?.unobserve(el);
+    el.classList.remove('await-reveal');
+    entrances.get(el)?.cancel();
+    entrances.delete(el);
+  }
+  function enter(el,order=0,quick=false) {
+    uncover(el);
+    if(!canMove() || el.matches(':focus-within')) return;
+    const animation = motion(el,[
+      {opacity:0,translate:quick?'0 7px':'0 12px'}, {opacity:1,translate:'0 0'}
+    ],{duration:quick?320:510,delay:Math.min(order,3)*(quick?32:48),fill:'backwards'});
+    entrances.set(el,animation);
+    const clear = () => { if(entrances.get(el)===animation) entrances.delete(el) };
+    animation.finished.then(clear,clear);
+  }
+  function revealOnScroll(el) {
+    el.classList.add('await-reveal');
+    observer.observe(el);
+  }
+  function observeReveals() {
+    if(!canMove() || !('IntersectionObserver' in window)) return;
+    observer = new IntersectionObserver(entries=>{
+      const counts = new Map();
+      for(const {target:el,isIntersecting} of entries) {
+        if(!isIntersecting || !el.classList.contains('await-reveal')) continue;
+        const group=el.parentElement, order=counts.get(group)||0;
+        counts.set(group,order+1);
+        enter(el,order);
+      }
+    },{rootMargin:'0px 0px -18px 0px'});
+    const blocks = all('.section-bar,.gallery .card,.split-heading,.services article,.process-title,.process li,#calc-title,.calc-layout > *,#faq-title,.questions details,#contacts > *,footer.wrap');
+    blocks.filter(el=>el.getBoundingClientRect().top>=innerHeight-18).forEach(revealOnScroll);
+    document.addEventListener('focusin',e=>{
+      for(let el=e.target; el; el=el.parentElement) {
+        if(el.classList.contains('await-reveal') || entrances.has(el)) uncover(el);
+      }
+    });
+  }
 
   // Превью и фильтры. Данные заявок не используются в HTML.
+  const gallery = $('#gallery');
   const cards = projects.map(p => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'card';
     card.setAttribute('aria-haspopup','dialog');
-    card.innerHTML = '<span class="preview '+p.key+'"></span>'+
+    card.innerHTML = '<span class="preview '+p.key+'"><span class="preview-art"></span></span>'+
       '<span class="card-foot"><span class="card-copy"><strong>'+p.title+'</strong><small>'+
       p.kind+' · '+p.format+'</small></span><span class="plus" aria-hidden="true"></span></span>';
     p.cover.forEach(n => {
@@ -679,45 +899,88 @@ document.addEventListener('DOMContentLoaded', () => {
       img.decoding = 'async';
       img.loading = 'lazy';
       img.src = photos[p.key+n];
-      card.firstElementChild.append(img);
+      card.querySelector('.preview-art').append(img);
     });
     card.addEventListener('click',()=>openCase(p));
-    $('#gallery').append(card);
+    gallery.append(card);
     return card;
   });
-  function filter(category, animate=true) {
-    let count = 0;
-    all('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===category)));
+  function displayCategory(category) {
+    const visible = [];
     cards.forEach((card,i)=>{
+      uncover(card);
       card.hidden = category!=='all' && projects[i].category!==category;
       card.classList.toggle('wide',category==='all' && projects[i].key==='power');
-      card.classList.remove('appear');
-      if(!card.hidden){
-        if(animate) {
-          card.style.animationDelay=(count*35)+'ms';
-          requestAnimationFrame(()=>card.classList.add('appear'));
-        }
-        count++;
-      }
+      if(!card.hidden) visible.push(card);
     });
-    $('#found').textContent='Показано проектов — '+count;
+    $('#found').textContent='Показано проектов — '+visible.length;
+    return visible;
   }
-  all('[data-filter]').forEach(b=>b.addEventListener('click',()=>filter(b.dataset.filter)));
-  filter('all',false);
+  // При быстрых кликах применяем последний выбор, не создавая очередь переходов.
+  let selected='all', switching=false, resizing;
+  const filters=all('[data-filter]');
+  async function filter(category) {
+    if(category===selected) return;
+    selected=category;
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===selected)));
+    if(switching) return;
+    switching=true;
+    gallery.classList.add('leaving');
+    const fade = motion(gallery,[{opacity:1},{opacity:0}],{duration:115,easing:'ease-in'});
+    if(fade) await fade.finished;
+    const start=gallery.getBoundingClientRect().height;
+    resizing?.cancel();
+    gallery.classList.remove('resizing','leaving');
+    const visible=displayCategory(selected);
+    switching=false;
+    if(!canMove()) return;
+    const end=gallery.getBoundingClientRect().height;
+    const below=visible.map(card=>card.getBoundingClientRect().top>=innerHeight-18);
+    if(Math.abs(end-start)>1) {
+      gallery.classList.add('resizing');
+      resizing=motion(gallery,[{height:start+'px'},{height:end+'px'}],{duration:330});
+      resizing.finished.then(()=>gallery.classList.remove('resizing'),()=>{});
+    }
+    visible.forEach((card,i)=>{
+      if(observer && below[i]) revealOnScroll(card);
+      else enter(card,i,true);
+    });
+  }
+  filters.forEach(b=>b.addEventListener('click',()=>filter(b.dataset.filter)));
+  displayCategory(selected);
+  observeReveals();
 
   // Галерея, клавиатура и просмотр в исходном размере.
   const modal = $('#case'), zoom = $('#zoom'), big = $('#big'), frame = $('#frame');
   let project, index;
+  const openings = new WeakMap();
   function show(dialog) {
     if(!document.querySelector('dialog[open]')) {
       document.body.style.setProperty('--scrollbar', (innerWidth-document.documentElement.clientWidth)+'px');
     }
     dialog.showModal();
     dialog.scrollTop = 0;
+    const start = dialog===zoom ? 'none' : 'translateY(10px) scale(.994)';
+    openings.set(dialog,motion(dialog,[
+      {opacity:0,transform:start},{opacity:1,transform:'none'}
+    ],{duration:285}));
+  }
+  async function dismiss(dialog) {
+    if(!dialog.open || dialog.classList.contains('closing')) return;
+    const style=getComputedStyle(dialog);
+    const start={opacity:style.opacity,transform:style.transform};
+    openings.get(dialog)?.cancel();
+    dialog.classList.add('closing');
+    const end=dialog===zoom ? 'none' : 'translateY(6px) scale(.997)';
+    const exit=motion(dialog,[start,{opacity:0,transform:end}],{duration:160,easing:'ease-in'});
+    if(exit) await exit.finished;
+    dialog.close();
+    dialog.classList.remove('closing');
   }
   all('dialog').forEach(d => {
-    d.querySelector('.close').addEventListener('click',()=>d.close());
-    d.addEventListener('click',e=>{if(e.target===d) d.close()});
+    d.querySelector('.close').addEventListener('click',()=>dismiss(d));
+    d.addEventListener('click',e=>{if(e.target===d) dismiss(d)});
+    d.addEventListener('cancel',e=>{e.preventDefault();dismiss(d)});
   });
   function actualSize(on) {
     big.classList.toggle('actual',on);
@@ -726,15 +989,47 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#resize').setAttribute('aria-label',on?'Вписать в экран':'Масштаб один к одному');
     $('.zoom-scroll').scrollTo(0,0);
   }
+  // Оставляем предыдущий макет на экране, пока браузер декодирует новый.
+  function changeSlide(img,src,alt,blend) {
+    img.alt=alt;
+    if(img.getAttribute('src')===src) return;
+    img.parentElement.querySelector('.slide-ghost')?.remove();
+    if(!blend || !canMove() || !img.naturalWidth) {
+      img.src=src;
+      return;
+    }
+    const oldRatio=img.naturalWidth/img.naturalHeight;
+    const previous=img.cloneNode(false);
+    previous.removeAttribute('id');
+    previous.className='slide-ghost';
+    previous.alt='';
+    previous.setAttribute('aria-hidden','true');
+    img.after(previous);
+    img.src=src;
+    const blendIn=()=>{
+      if(!previous.isConnected) return;
+      const timing={duration:210,easing:'ease-in-out'};
+      // При переходе с вертикального слайда на системный лист края тоже проявляются плавно.
+      if(Math.abs(oldRatio-img.naturalWidth/img.naturalHeight)>.01) {
+        motion(img,[{opacity:0},{opacity:1}],timing);
+      }
+      const fade=motion(previous,[{opacity:1},{opacity:0}],timing);
+      const remove=()=>previous.remove();
+      if(fade) fade.finished.then(remove,remove);
+      else remove();
+    };
+    if(img.decode) img.decode().then(blendIn,blendIn);
+    else blendIn();
+  }
   function displayFrame(n) {
     const length = project.frames.length;
     index = (n+length)%length;
     const label = project.frames[index];
     const src = photos[project.key+(index+1)];
-    frame.src=src;
-    frame.alt=project.title+'. '+label;
+    const alt=project.title+'. '+label;
+    changeSlide(frame,src,alt,modal.open && !zoom.open);
+    if(zoom.open) changeSlide(big,src,alt,!big.classList.contains('actual'));
     actualSize(false);
-    if(zoom.open) {big.src=src;big.alt=frame.alt}
     all('.caption').forEach(el => el.textContent=(index+1)+' / '+length+' · '+label);
     all('#series button').forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
   }
@@ -766,13 +1061,13 @@ document.addEventListener('DOMContentLoaded', () => {
     $('.description').scrollTop=0;
   }
   $('.image-box').addEventListener('click',()=>{
-    big.src=frame.src;big.alt=frame.alt;show(zoom);actualSize(false);
+    changeSlide(big,frame.src,frame.alt,false);show(zoom);actualSize(false);
   });
   for (const el of [big,$('#resize')]) el.addEventListener('click',()=>actualSize(!big.classList.contains('actual')));
   all('.prev,.next').forEach(b=>b.addEventListener('click',()=>displayFrame(index+(b.classList.contains('prev')?-1:1))));
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape' && nav.classList.contains('open')) {openMenu(false);menu.focus()}
-    if(!modal.open || (zoom.open && big.classList.contains('actual'))) return;
+    if(!modal.open || $('dialog.closing') || (zoom.open && big.classList.contains('actual'))) return;
     if(['ArrowRight','ArrowLeft'].includes(e.key)){
       e.preventDefault();displayFrame(index+(e.key==='ArrowRight'?1:-1));
     }
@@ -798,8 +1093,41 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Калькулятор. Один и тот же расчёт используется в обоих черновиках.
   const task=$('#task'), qty=$('#quantity'), source=$('#source'), rush=$('#rush');
-  const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
+  const rubles=new Intl.NumberFormat('ru-RU');
+  const money=n=>rubles.format(n)+' ₽';
   const unitName=n=>n===1?'слайд':n<=4?'слайда':'слайдов';
+  const total=$('#total');
+  let currentAmount=0,targetAmount=null,amountFrame;
+  function setAmount(value) {
+    currentAmount=value;
+    total.textContent=money(value);
+  }
+  function updateTotal(next) {
+    if(next===targetAmount) return;
+    cancelAnimationFrame(amountFrame);
+    const first=targetAmount===null;
+    targetAmount=next;
+    // Скринридер и черновик заявки сразу получают точную сумму.
+    $('#total-announcement').value=money(next);
+    if(first || !canMove() || currentAmount===next) return setAmount(next);
+    const start=performance.now(),from=currentAmount;
+    function step(now) {
+      const t=Math.max(0,Math.min(1,(now-start)/270));
+      setAmount(Math.round(from+(next-from)*(1-Math.pow(1-t,3))));
+      if(t<1) amountFrame=requestAnimationFrame(step);
+    }
+    amountFrame=requestAnimationFrame(step);
+  }
+  reduced.addEventListener('change',()=>{
+    if(!reduced.matches) return;
+    observer?.disconnect();
+    all('.await-reveal').forEach(uncover);
+    for(const animation of playing) {
+      if(animation.playState!=='idle') animation.finish();
+    }
+    cancelAnimationFrame(amountFrame);
+    setAmount(targetAmount);
+  });
   let quote='';
   $('#source-label').textContent='+ '+money(SETTINGS.sources);
   $('#rush-label').textContent='+ '+SETTINGS.rushPercent+'%';
@@ -814,7 +1142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#base').textContent=money(base);
     $('#source-cost').textContent=src?money(src):'—';
     $('#rush-cost').textContent=extra?money(extra):'—';
-    $('#total').value=sum;
+    updateTotal(base+src+extra);
     $('#chosen').textContent=job+' · '+n+' '+unitName(n)+' · '+sum;
     quote=[job+', '+n+' '+unitName(n),'Исходники Figma/PSD — '+(source.checked?'да':'нет'),
       'Срочный запуск — '+(rush.checked?'да':'нет'),'Ориентировочная стоимость — '+sum].join('\n');
@@ -825,11 +1153,12 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#estimate').addEventListener('submit',e=>e.preventDefault());
   window.addEventListener('pageshow',calculate);
   calculate();
-  $('#similar').addEventListener('click',()=>{
+  $('#similar').addEventListener('click',async ()=>{
+    if(modal.classList.contains('closing')) return;
     task.value=project.task;
     qty.value=project.frames.length-1;
     calculate();
-    modal.close();
+    await dismiss(modal);
     location.hash='calc';
     $('#calc').scrollIntoView();
     task.focus({preventScroll:true});
