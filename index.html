@@ -2,6 +2,8 @@
 <html lang="ru" data-theme="light">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ttcjwcYud4uLJhuhmMQtsXlBIucKDPV92o1Wvz/BeHg=' 'sha256-VJ10Ustfd61Z+HChRV3WJOwF8jqakXfXJ9G+X85zTQk=' 'sha256-sG0s+vhpsWG7+YWZUazicG7tcsE+Xm8CYz5OgcyRGD8='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data: 'self'; font-src data: 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MikuNarriyel — графический дизайн и визуал для брендов</title>
 <meta name="description" content="Портфолио MikuNarriyel. Карточки для Wildberries и Ozon, баннеры, сторис, презентации и печатный дизайн. Семь кейсов и расчёт стоимости проекта.">
@@ -699,12 +701,13 @@ window.addEventListener('storage', event => {
   <form class="panel" id="brief" novalidate>
    <div class="quote-line"><span id="chosen"></span><a href="#calc">Изменить</a></div>
    <label for="client">Как к вам обращаться?</label>
-   <input id="client" name="name" autocomplete="given-name" placeholder="Ваше имя" required maxlength="60" aria-describedby="client-error">
+   <input id="client" autocomplete="given-name" placeholder="Ваше имя" required maxlength="60" aria-describedby="client-error">
    <small class="error" id="client-error"></small>
    <label for="message">Что нужно сделать?</label>
-   <textarea id="message" name="message" placeholder="Например, нужны три слайда для новой линейки косметики к пятнице" required rows="4" maxlength="400" aria-describedby="message-error"></textarea>
+   <textarea id="message" placeholder="Например, нужны три слайда для новой линейки косметики к пятнице" required rows="4" maxlength="400" aria-describedby="message-error"></textarea>
    <small class="error" id="message-error"></small>
-   <button class="btn primary" type="submit">Подготовить заявку</button>
+   <button class="btn primary" type="submit" disabled>Подготовить заявку</button>
+    <noscript><p>Для подготовки заявки включите JavaScript или напишите в Telegram: @kuskezhik_s.</p></noscript>
    <p class="note">Вы сможете проверить текст перед отправкой в Telegram.</p>
   </form>
  </section>
@@ -1189,6 +1192,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#copy-status').textContent='';
     show($('#draft'));
   });
+  $('#brief button[type=submit]').disabled = false;
   $('#copy').addEventListener('click',async ()=>{
     const draft=$('#draft-text'),status=$('#copy-status');
     try{
