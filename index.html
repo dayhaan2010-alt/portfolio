@@ -2,6 +2,8 @@
 <html lang="ru" data-theme="light" prefix="og: https://ogp.me/ns#">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0I75qzfG9zQcjjQQY4CTAI4suXphfsgFdVpKiJHrJZk=' 'sha256-7G14RvTiY2c4uPOXf3+eekXIrxmsEvDGRs0nbc4C1f4=' 'sha256-ocK2PYfzU8ceY2Vd7GUU6L4H04Ih/0uiniW7pQNeG9w='; script-src-attr 'none'; style-src 'sha256-3xwinOg059Z47phN1Zsn9QOACSpS6mQUmNMJJXW7X/g='; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MikuNarriyel — графический дизайн и визуал для брендов</title>
 <meta name="description" content="Портфолио MikuNarriyel. Карточки для Wildberries и Ozon, баннеры, сторис, презентации и печатный дизайн. Семь кейсов и расчёт стоимости проекта.">
@@ -925,13 +927,13 @@ window.addEventListener('storage', event => {
   <form class="panel" id="brief" novalidate>
    <div class="quote-line"><span id="chosen"></span><a href="#calc">Изменить</a></div>
    <label for="client">Как к вам обращаться?</label>
-   <input id="client" name="name" autocomplete="given-name" placeholder="Ваше имя" required maxlength="60" aria-describedby="client-error">
+   <input id="client" autocomplete="off" placeholder="Ваше имя" required maxlength="60" aria-describedby="client-error">
    <small class="error" id="client-error"></small>
    <label for="message">Что нужно сделать?</label>
-   <textarea id="message" name="message" placeholder="Например, нужны три слайда для новой линейки косметики к пятнице" required rows="4" maxlength="400" aria-describedby="message-error"></textarea>
+   <textarea id="message" autocomplete="off" placeholder="Например, нужны три слайда для новой линейки косметики к пятнице" required rows="4" maxlength="400" aria-describedby="message-error"></textarea>
    <small class="error" id="message-error"></small>
-   <button class="btn primary" type="submit">Подготовить заявку</button>
-   <p class="note">Вы сможете проверить текст перед отправкой в Telegram.</p>
+   <button class="btn primary" type="submit" id="prepare-brief" disabled>Подготовить заявку</button>
+   <p class="note">Данные остаются на устройстве до отправки. Проверьте текст, скопируйте его и вставьте в Telegram.</p>
   </form>
  </section>
 </main>
@@ -991,7 +993,7 @@ window.addEventListener('storage', event => {
   <button type="button" class="circle close" aria-label="Закрыть заявку"><svg><use href="#close"/></svg></button>
   <h2 id="draft-title">Ваша заявка</h2>
   <pre id="draft-text"></pre>
-  <p>Откройте Telegram и отправьте сообщение. Если текст не подставился, его можно скопировать.</p>
+  <p>Скопируйте заявку, откройте Telegram и вставьте текст в чат. Личные данные не передаются в ссылке.</p>
   <div class="actions"><a id="open-tg" class="btn primary" target="_blank" rel="noopener noreferrer">Открыть Telegram</a><button type="button" class="btn outline" id="copy">Скопировать</button></div>
   <small role="status" id="copy-status"></small>
  </div>
@@ -1055,7 +1057,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const $ = s => document.querySelector(s);
   const all = s => [...document.querySelectorAll(s)];
   const photos = JSON.parse($('#photos').textContent);
-  const tg = 'https://t.me/' + SETTINGS.telegram.replace(/^@/,'');
+  const telegramName = SETTINGS.telegram.replace(/^@/,'');
+  if (!/^[A-Za-z0-9_]{5,32}$/.test(telegramName)) throw new Error('Invalid Telegram username');
+  const tg = 'https://t.me/' + telegramName;
   const draftURL = text => tg + '?text=' + encodeURIComponent(text);
   all('[data-tg]').forEach(a => a.href = tg);
   all('[data-user]').forEach(el => el.textContent = SETTINGS.telegram.replace(/^@/,''));
@@ -1252,9 +1256,12 @@ document.addEventListener('DOMContentLoaded', () => {
     card.href=caseHash(p);
     card.className='card';
     card.setAttribute('aria-haspopup','dialog');
-    card.innerHTML='<span class="preview '+p.key+'"><span class="preview-art"></span></span>'+
-      '<span class="card-foot"><span class="card-copy"><strong>'+p.title+'</strong><small>'+
-      p.kind+' · '+p.format+'</small></span><span class="plus" aria-hidden="true"></span></span>';
+    const preview=document.createElement('span'),previewArt=document.createElement('span');
+    preview.classList.add('preview',p.key); previewArt.className='preview-art'; preview.append(previewArt);
+    const foot=document.createElement('span'),copy=document.createElement('span'),title=document.createElement('strong'),kind=document.createElement('small'),plus=document.createElement('span');
+    foot.className='card-foot'; copy.className='card-copy'; title.textContent=p.title;
+    kind.textContent=p.kind+' · '+p.format; plus.className='plus'; plus.setAttribute('aria-hidden','true');
+    copy.append(title,kind); foot.append(copy,plus);card.append(preview,foot);
     p.cover.forEach(n=>{
       const img=new Image();
       img.alt='';
@@ -1565,7 +1572,9 @@ document.addEventListener('DOMContentLoaded', () => {
     strips.forEach(strip=>strip.replaceChildren());
     p.frames.forEach((label,i)=>{
       const b=document.createElement('button');
-      b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+label;
+      const num=document.createElement('span');
+      num.textContent=String(i+1).padStart(2,'0');
+      b.append(num,document.createTextNode(label));
       b.addEventListener('click',()=>{
         displayFrame(i);
         if(mobile.matches) {
@@ -1609,7 +1618,7 @@ document.addEventListener('DOMContentLoaded', () => {
     p.palette.forEach(color=>{
       const chip=document.createElement('span');
       chip.style.setProperty('--swatch',color);
-      chip.innerHTML='<i></i>'+color;
+      chip.append(document.createElement('i'),document.createTextNode(color));
       $('#colors').append(chip);
     });
     prepareSeries(p);
@@ -1808,13 +1817,14 @@ document.addEventListener('DOMContentLoaded', () => {
     calculate();
     const text='Здравствуйте! Меня зовут '+client.value.trim()+'.\n\n'+message.value.trim()+'\n\n'+quote;
     $('#draft-text').textContent=text;
-    $('#open-tg').href=draftURL(text);
+    $('#open-tg').href=tg;
     $('#copy-status').textContent='';
     show($('#draft'));
   });
   $('#copy').addEventListener('click',()=>{
     copyText($('#draft-text').textContent,$('#copy-status'),'Заявка скопирована');
   });
+  $('#prepare-brief').disabled=false;
   syncCase();
 });
 
